@@ -1,0 +1,50 @@
+# deployment.yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: grafana
+  namespace: monitoring
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: grafana
+  template:
+    metadata:
+      labels:
+        app: grafana
+    spec:
+      containers:
+      - name: grafana
+        image: grafana/grafana:latest
+        ports:
+        - containerPort: 3000
+
+        env:
+        - name: SLACK_WEBHOOK_URL
+          valueFrom:
+            secretKeyRef:
+              name: grafana-slack
+              key: url
+
+        volumeMounts:
+        - name: storage
+          mountPath: /var/lib/grafana
+
+        - name: datasources
+          mountPath: /etc/grafana/provisioning/datasources
+
+        - name: alerting
+          mountPath: /etc/grafana/provisioning/alerting
+
+      volumes:
+      - name: storage
+        emptyDir: {}
+
+      - name: datasources
+        configMap:
+          name: grafana-datasources
+
+      - name: alerting
+        configMap:
+          name: grafana-alerting

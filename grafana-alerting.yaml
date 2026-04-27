@@ -1,0 +1,23 @@
+# grafana-alerting.yaml
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: grafana-alerting
+  namespace: monitoring
+data:
+  contact-points.yaml: |
+    apiVersion: 1
+    contactPoints:
+      - name: slack-alerts
+        receivers:
+          - uid: slack1
+            type: slack
+            settings:
+              url: YOUR_SLACK_WEBHOOK_URL
+              recipient: "#alerts"
+
+  notification-policies.yaml: |
+    apiVersion: 1
+    policies:
+      - orgId: 1
+        receiver: slack-alerts
